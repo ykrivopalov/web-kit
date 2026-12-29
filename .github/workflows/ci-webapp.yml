@@ -1,0 +1,50 @@
+name: Reusable Web App CI
+
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        description: Node.js version to install
+        required: false
+        type: string
+        default: '22'
+      submodules:
+        description: Whether to checkout git submodules ('false', 'true', or 'recursive')
+        required: false
+        type: string
+        default: 'false'
+      check-command:
+        description: Primary verification command
+        required: false
+        type: string
+        default: npm run check
+      extra-command:
+        description: Optional additional command (for example E2E tests)
+        required: false
+        type: string
+        default: ''
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: ${{ inputs.submodules }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run checks
+        run: ${{ inputs.check-command }}
+
+      - name: Run extra checks
+        if: ${{ inputs.extra-command != '' }}
+        run: ${{ inputs.extra-command }}

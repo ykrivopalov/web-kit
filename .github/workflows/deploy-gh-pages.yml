@@ -1,0 +1,53 @@
+name: Reusable Deploy to GitHub Pages
+
+on:
+  workflow_call:
+    inputs:
+      dist-dir:
+        description: Build output directory to publish
+        required: false
+        type: string
+        default: dist
+      publish-branch:
+        description: Target branch for GitHub Pages publishing
+        required: false
+        type: string
+        default: gh-pages
+      node-version:
+        description: Node.js version to install
+        required: false
+        type: string
+        default: '22'
+      build-command:
+        description: Command that builds the dist directory
+        required: false
+        type: string
+        default: npm run build
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build application
+        run: ${{ inputs.build-command }}
+
+      - name: Publish to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ${{ inputs.dist-dir }}
+          publish_branch: ${{ inputs.publish-branch }}
