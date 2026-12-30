@@ -1,0 +1,19 @@
+{
+  "name": "<project-name>",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks || true",
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint src tests",
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.tests.json",
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage",
+    "check": "npm run lint && npm run typecheck && npm run test:coverage && npm run build"
+  }
+}
